@@ -68,3 +68,9 @@ The bake traces ambient visibility and a single bounce of sunlight over static s
 The Node 20 or later tests cover the gate, wall collisions, lobby steps, and the route to the rear garden. Blender is needed for model exports. The browser app can run from the committed GLB.
 
 The building footprint was estimated from the supplied map and photographs. Upper-floor room interiors are outside the modeled walkthrough. The bundled Three.js license is in [site/vendor/LICENSE](site/vendor/LICENSE).
+
+## Missed GitHub notifications
+
+The separate Cloudflare Worker `golden-ray-villa-sync` checks the public GitHub commit against the live revision every three minutes. If they differ, it calls the Pages deploy hook for `main`. A six-hour cache entry limits repeated requests for the same revision at a given location. A fresh commit uses its own key.
+
+The Worker source is in `scripts/pages-sync.mjs`. Its cron expression is `*/3 * * * *`. It has no public route. Keep the Pages deploy hook URL in the Worker secret `DEPLOY_HOOK`. Changes to this helper require updating the Worker separately. Ordinary edits to the walkthrough need only a push to `main`.

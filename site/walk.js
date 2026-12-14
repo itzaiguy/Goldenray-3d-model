@@ -1,3 +1,4 @@
+import { daylight } from './daylight.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { collides, groundAt, insidePolygon, walk } from './walk-physics.js';
@@ -18,7 +19,7 @@ const place = document.querySelector('#place');
 const touch = matchMedia('(pointer: coarse)').matches;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const spawn = { x: -9.61, z: 10.23, yaw: -1.38, pitch: .10 };
+const spawn = { x: -8.26, z: 10.71, yaw: -.91, pitch: .165 };
 const player = { x: spawn.x, y: .035, z: spawn.z };
 const keys = new Set();
 const analog = { x: 0, y: 0 };
@@ -41,42 +42,21 @@ let renderFrame = 0;
 
 try {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.13;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.shadowMap.autoUpdate = false;
-  renderer.setPixelRatio(Math.min(touch ? 1.2 : 1.5, devicePixelRatio));
+  const gl = renderer.getContext();
+  const debug = gl.getExtension('WEBGL_debug_renderer_info');
+  const software = debug && /swiftshader|llvmpipe|software/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
+  const quality = Math.min(touch ? 1.2 : 1.5, devicePixelRatio);
+  let motionQuality = quality;
+  let lastDraw = 0;
+  let lastMotion = 0;
+  let restore;
+  let fence;
+  renderer.setPixelRatio(quality);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#b5cbd0');
-  scene.fog = new THREE.FogExp2('#b5cbd0', .017);
-  const camera = new THREE.PerspectiveCamera(58, 1, .035, 130);
+  const camera = new THREE.PerspectiveCamera(65, 1, .035, 130);
   camera.rotation.order = 'YXZ';
-  scene.add(new THREE.HemisphereLight('#f4f7f2', '#9d9b86', 2.06));
-
-  const sun = new THREE.DirectionalLight('#fff1dd', 2.38);
-  sun.position.set(-19, 29, 18);
-  sun.castShadow = true;
-  Object.assign(sun.shadow.camera, { left: -29, right: 29, top: 28, bottom: -28, near: .5, far: 65 });
-  sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048);
-  sun.shadow.normalBias = .027;
-  sun.shadow.bias = -.00025;
-  scene.add(sun);
-
-  for (const x of [8.04, 9.92]) {
-    const pendant = new THREE.PointLight('#ffbd72', 4.1, 3.0, 2);
-    pendant.position.set(x, 2.4, 9.545);
-    scene.add(pendant);
-  }
-
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(190, 190),
-    new THREE.MeshStandardMaterial({ color: '#a8aaa1', roughness: .97 }));
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -.049;
-  ground.receiveShadow = true;
-  scene.add(ground);
-
   const shadowCanvas = document.createElement('canvas');
   shadowCanvas.width = shadowCanvas.height = 64;
   const shadowPaint = shadowCanvas.getContext('2d');
@@ -166,15 +146,42 @@ try {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     camera.aspect = width / height;
-    camera.fov = width < height ? 69 : 58;
+    camera.fov = width < height ? 74 : 66;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
     draw();
   }
-  function draw() {
+  // Limit outstanding frames on low-power GPUs. The final frame after
+  // movement is always rendered at the full display quality.
+  function draw(moving = false) {
+    if (moving) {
+      lastMotion = performance.now();
+      clearTimeout(restore);
+      restore = setTimeout(() => draw(), 260);
+    }
     if (!renderFrame) renderFrame = requestAnimationFrame(() => {
       renderFrame = 0;
+      if (fence) {
+        if (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED && !gl.isContextLost()) {
+          draw();
+          return;
+        }
+        gl.deleteSync(fence);
+        fence = null;
+      }
+      const now = performance.now();
+      const motion = active && now-lastMotion < 250;
+      if (motion && lastDraw && now-lastDraw > 48) {
+        motionQuality = Math.max(.55, motionQuality*.8);
+      }
+      lastDraw = motion ? now : 0;
+      const target = motion ? (software ? Math.min(.65, 520/canvas.clientWidth) : motionQuality) : quality;
+      if (renderer.getPixelRatio() !== target) {
+        renderer.setDrawingBufferSize(canvas.clientWidth, canvas.clientHeight, target);
+      }
       renderer.render(scene, camera);
+      fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+      gl.flush();
     });
   }
 
@@ -228,7 +235,7 @@ try {
     yaw -= deltaX * sensitivity;
     pitch = THREE.MathUtils.clamp(pitch - deltaY * sensitivity, -1.22, 1.22);
     updateCamera(0, 0);
-    draw();
+    draw(true);
   }
 
   function resetStick() {
@@ -322,7 +329,7 @@ try {
 
   let previousTime = 0;
   function update(time) {
-    const dt = Math.min(.041, (time - (previousTime || time)) / 1000);
+    const dt = Math.min(.085, (time - (previousTime || time)) / 1000);
     previousTime = time;
     if (active) {
       const strafe = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + analog.x;
@@ -340,7 +347,7 @@ try {
       if (moved > .001) facing = Math.atan2(oldX - player.x, oldZ - player.z);
       if (moved || turn || Math.abs(visibleHeight - player.y) > .001) {
         updateCamera(dt, moved);
-        draw();
+        draw(true);
       } else if (chased && visitor.legs[0].rotation.x !== 0) {
         updateCamera(dt, 0);
         draw();
@@ -356,21 +363,15 @@ try {
       if (!response.ok) throw new Error('Could not load the walkable surfaces');
       return response.json();
     }),
-    new GLTFLoader().loadAsync('./files/golden-ray-villa.glb?v=recessed-bar', progress => {
+    new GLTFLoader().loadAsync('./files/golden-ray-villa.glb?v=daylight', progress => {
       if (progress.lengthComputable && progress.total > 0) {
         enter.textContent = `Loading villa… ${Math.min(99, Math.floor(progress.loaded / progress.total * 100))}%`;
       }
     }),
   ]);
   world = collision;
-  model.scene.traverse(object => {
-    if (object.isMesh) {
-      object.castShadow = true;
-      object.receiveShadow = true;
-    }
-  });
-  scene.add(model.scene);
-  renderer.shadowMap.needsUpdate = true;
+  enter.textContent = 'Preparing daylight…';
+  await daylight(renderer,scene,model.scene,touch || software);
   loaded = true;
   resetPlayer();
   fit();

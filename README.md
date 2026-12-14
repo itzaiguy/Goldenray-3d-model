@@ -2,17 +2,19 @@
 
 A full-page browser walkthrough of the Golden Ray Villa model. Walk around the entrance, parking court, courtyard, open lobby, and recessed bar in first or third person. **Model & files** opens the orbit viewer and downloads.
 
-![The open lobby and recessed bar](site/files/golden-ray-villa.png)
+![Daylight view across the courtyard](site/files/golden-ray-villa.png)
+
+The browser uses physically based materials, precomputed ambient shading, daylight shadows and local reflections. Textures are packed into the Blender and GLB files. The sky, additional trees, reflective glass and lighting adjustments are part of the browser experience. The surrounding landscape is illustrative. See [material credits](CREDITS.md).
 
 ## Run locally
 
 From the repository root, start the static server with Python 3.
 
 ```sh
-python3 -m http.server 8000 --directory site
+python3 -m http.server 3000 --directory site
 ```
 
-Open <http://localhost:8000/> and select **Start walking**. Three.js and the model are served locally with the page.
+Open <http://localhost:3000/> and select **Start walking**. Three.js and the model are served locally with the page.
 
 - **Desktop** — Use WASD or the arrow keys to move, the mouse to look, Shift to run, and V to switch cameras. Q and E turn the camera with the keyboard. Escape releases the pointer and R returns to the entrance.
 - **Mobile** — Use the joystick to move and drag the scene to look around.
@@ -23,6 +25,8 @@ Open <http://localhost:8000/> and select **Start walking**. Three.js and the mod
 | Path | Purpose |
 | --- | --- |
 | `site/index.html`, `site/walk.js`, `site/walk.css` | Walkthrough interface, camera modes, controls, and rendering |
+| `site/daylight.js`, `site/environment/` | Shared lighting, glass, reflection probes and extra vegetation |
+| `scripts/bake.py` | Bake ambient shading and tangent frames into a freshly exported GLB |
 | `site/visitor.js` | Third-person visitor and limb geometry |
 | `site/walk-physics.js`, `site/collision.json` | Walking and collision logic, plus the exported floor and obstacle data |
 | `site/inspect.html`, `site/viewer.js` | Orbit viewer and architectural camera presets |
@@ -32,13 +36,18 @@ Open <http://localhost:8000/> and select **Start walking**. Three.js and the mod
 
 ## Update the model
 
-Open the source file in Blender 4.3 or later and save your edits. Run the exporter and collision generator from the repository root.
+Open the source file in Blender 4.3 or later and save your edits. The Python dependencies below are only needed to regenerate shading. The tested setup uses Blender 4.3.2 and Python 3.12 on Linux. Run these commands from the repository root.
 
 ```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r scripts/requirements.txt
 blender -b site/files/golden-ray-villa.blend -t 4 --python-exit-code 1 --python scripts/export_model.py
+.venv/bin/python scripts/bake.py
 blender -b site/files/golden-ray-villa.blend -t 4 --python-exit-code 1 --python scripts/export_collision.py
 node --test tests/walk-physics.test.mjs
 ```
+
+The bake traces ambient visibility and a single bounce of sunlight over static surfaces. It takes a few minutes on a CPU. Start from the fresh Blender export each time. The GLB is about 40 MB. The browser limits outstanding frames and adjusts resolution while moving on slower devices.
 
 The Node 20 or later tests cover the gate, wall collisions, lobby steps, and the route to the rear garden. Blender is needed for model exports. The browser app can run from the committed GLB.
 

@@ -19,3 +19,9 @@ Use the committed Blender scene as the source of truth for the model. The projec
 4. For interface changes, check desktop mouse lock and keyboard controls, as well as the mobile joystick and drag-to-look interaction.
 
 Blender uses Z-up. The browser uses Y-up, with the coordinate mapping `(x, y, z) -> (x, z, -y)` from Blender to Three.js. The generated collision data follows the browser coordinates. Preserve the Blender collection names used by the exporter or update the script with the same change.
+
+## Daylight rendering
+
+Run the shading bake in the README after exporting geometry. The atlas uses TEXCOORD_1. The baker expects the current static Blender export with unparented meshes and tightly packed attributes. Keep the material names used in site/daylight.js when editing surfaces. Keep the sun vector in that module consistent with scripts/bake.py.
+
+The court and lounge cube faces under site/environment are static captures, in Three.js CubeCamera face order. If the layout changes, recapture from (-1.66, 2, 0.28) and (6.47, 1.57, 4.32) respectively with glass and local reflections disabled. These captures omit moving objects. The sky and plants beyond the property are approximate.

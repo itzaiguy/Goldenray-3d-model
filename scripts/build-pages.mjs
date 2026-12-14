@@ -1,10 +1,12 @@
 // Run from the repository root in a fresh Cloudflare Pages checkout.
 import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { gzipSync } from 'node:zlib';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
+// Prevent publishing a model with broken walking routes or a corrupt transfer.
+execFileSync(process.execPath, ['--test', 'tests/walk-physics.test.mjs'], { stdio: 'inherit' });
 const revision = process.env.CF_PAGES_COMMIT_SHA || execFileSync('git', ['rev-parse', 'HEAD'], {encoding:'utf8'}).trim();
 assert.match(revision, /^[a-f0-9]{40}$/);
 const repo = 'itzaiguy/Goldenray-3d-model';
@@ -25,6 +27,7 @@ for (let start = 0; start < bytes.length; start += chunk) {
   const hash = createHash('sha256').update(data).digest('hex').slice(0, 20);
   const file = 'files/villa-' + hash + '.bin';
   writeFileSync('dist/' + file, data);
+  assert(gunzipSync(readFileSync('dist/' + file)).equals(bytes.subarray(start, start + chunk)));
   parts.push('./' + file);
 }
 const manifest = JSON.stringify({parts, size: bytes.length});

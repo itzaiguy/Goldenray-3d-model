@@ -9,3 +9,5 @@ node_modules/
 
 .venv/
 site/files/Golden-Ray-Villa-Daylight.zip
+
+/dist/

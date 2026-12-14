@@ -1,7 +1,7 @@
 import { daylight } from './daylight.js?v=grounds';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { loadVilla } from './load-villa.js';
 
 const canvas = document.querySelector('#canvas');
 const status = document.querySelector('#status');
@@ -99,7 +99,7 @@ try {
   }
   const requestedView = new URLSearchParams(location.search).get('view');
   showView(Object.hasOwn(presets, requestedView) ? requestedView : 'courtyard');
-  const gltf = await new GLTFLoader().loadAsync('./files/golden-ray-villa.glb?v=grounds');
+  const gltf = await loadVilla();
   setting = await daylight(renderer,scene,gltf.scene,matchMedia('(pointer: coarse)').matches,true);
   fit();
   status.hidden = true;
@@ -111,7 +111,7 @@ try {
 // An optional project archive can be placed beside the hosted downloads.
 // A source checkout already contains these files.
 const archive = './files/Golden-Ray-Villa-Daylight.zip';
-fetch(archive, {method:'HEAD'}).then(response => {
+if (!document.querySelector('meta[name="villa-parts"]')) fetch(archive, {method:'HEAD'}).then(response => {
   if (!response.ok || !response.headers.get('content-type')?.includes('zip')) return;
   const link = document.createElement('a');
   link.href = archive;

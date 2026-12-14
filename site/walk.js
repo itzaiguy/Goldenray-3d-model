@@ -1,6 +1,6 @@
 import { daylight } from './daylight.js?v=grounds';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { loadVilla } from './load-villa.js';
 import { collides, groundAt, insidePolygon, walk } from './walk-physics.js?v=grounds';
 import { createVisitor } from './visitor.js';
 
@@ -367,7 +367,7 @@ try {
       if (!response.ok) throw new Error('Could not load the walkable surfaces');
       return response.json();
     }),
-    new GLTFLoader().loadAsync('./files/golden-ray-villa.glb?v=grounds', progress => {
+    loadVilla(progress => {
       if (progress.lengthComputable && progress.total > 0) {
         enter.textContent = `Loading villa… ${Math.min(99, Math.floor(progress.loaded / progress.total * 100))}%`;
       }

@@ -1,0 +1,34 @@
+:root{color-scheme:dark;--ink:#f8f3e7;--ink-muted:#e0ddd2;--shell:#202a25;--line:#ffffff35}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9eb3a5;color:var(--ink);font-family:system-ui,sans-serif}
+button,a{font:inherit}button{cursor:pointer}button:disabled{cursor:progress;opacity:.65}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid #ffce79;outline-offset:3px}
+.walk{position:relative;isolation:isolate;width:100%;height:100%;background:linear-gradient(#a2bab1,#d1d5be)}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#world:active{cursor:grabbing}
+.walk::before,.walk::after{content:"";position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(#17251fc4,transparent);pointer-events:none;z-index:1}
+.walk::after{inset:auto 0 0;height:160px;background:linear-gradient(transparent,#18271f92)}
+.hud{position:absolute;z-index:3;top:max(15px,env(safe-area-inset-top));left:max(19px,env(safe-area-inset-left));right:max(19px,env(safe-area-inset-right));display:flex;align-items:flex-start;justify-content:space-between;gap:14px;pointer-events:none}
+.identity h1{margin:0;font:400 clamp(1.45rem,4.1vw,2.6rem)/1 Georgia,serif;letter-spacing:-.04em;text-shadow:0 1px 10px #16201a70}
+.identity p{margin:6px 0 0;color:var(--ink-muted);font-size:.78rem;font-weight:570;text-shadow:0 1px 8px #101811}
+nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;pointer-events:auto}
+nav button,nav a,.footer button{color:var(--ink);background:#202a25e8;border:1px solid var(--line);border-radius:5px;text-decoration:none;padding:8px 11px;font-size:.8rem;white-space:nowrap}
+nav a:hover,nav button:hover,.footer button:hover{background:#394a3f}
+.entry-card{position:absolute;z-index:3;left:max(20px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));width:min(330px,calc(100% - 40px));padding:19px 20px;color:var(--ink);border:1px solid var(--line);border-radius:8px;background:#202a25f0;box-shadow:0 16px 45px #111d1655}
+.entry-card h2{font:400 1.78rem/1.05 Georgia,serif;margin:0 0 16px;letter-spacing:-.025em}
+dl{margin:0 0 17px;display:grid;gap:7px;font-size:.81rem}dl div{display:grid;grid-template-columns:1fr .92fr;align-items:center;gap:8px}dd{margin:0;color:var(--ink-muted)}
+kbd{display:inline-block;min-width:1.18em;padding:1px 3px;text-align:center;border:1px solid #ffffff45;border-radius:3px;background:#ffffff16;font:inherit;font-size:.92em}
+.primary{display:block;width:100%;border:1px solid #eff1dd;border-radius:4px;background:#eee9d7;color:#223025;padding:10px 14px;font-weight:650;text-align:left}
+.primary:hover{background:#fff5d9}
+.notice,.touch-help{color:var(--ink-muted);font-size:.79rem;line-height:1.45;margin:9px 0 0}
+.notice:empty{display:none}.touch-help{display:none}
+.reticle{position:absolute;z-index:2;left:50%;top:50%;width:5px;height:5px;transform:translate(-50%,-50%);border-radius:50%;background:#fff9e8;box-shadow:0 0 4px #222;pointer-events:none;opacity:0}
+.walk.playing:not(.chase) .reticle{opacity:.78}
+.footer{position:absolute;z-index:3;left:max(19px,env(safe-area-inset-left));right:max(19px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:7px;justify-content:flex-end;pointer-events:none}
+.footer button{pointer-events:auto}.key-hint{margin:0 auto 0 0;font-size:.78rem;text-shadow:0 1px 8px #101811}.key-hint span{margin:0 5px}
+.joystick{width:117px;height:117px;border-radius:50%;border:1px solid #fff8da73;background:#18261f69;position:absolute;left:max(22px,env(safe-area-inset-left));bottom:max(64px,calc(env(safe-area-inset-bottom) + 48px));z-index:4;display:grid;place-items:center;touch-action:none;user-select:none}
+.stick{width:45px;height:45px;border-radius:50%;background:#f1e6cabe;box-shadow:0 0 14px #17251f65;pointer-events:none}
+@media(pointer:coarse){.keyboard-help,.key-hint{display:none}.touch-help{display:block;margin:0 0 14px}.walk.playing:not(.chase) .reticle{opacity:0}}
+@media(max-width:630px){.hud{left:12px;right:12px;gap:7px}.identity h1{font-size:1.48rem}.identity p{font-size:.72rem}
+nav{gap:4px;max-width:53%}nav button,nav a,.footer button{padding:6px 8px;font-size:.73rem}.entry-card{bottom:max(18px,env(safe-area-inset-bottom));left:12px}.joystick{width:101px;height:101px}}
+@media(max-height:530px){.entry-card{padding:13px 16px}.entry-card h2{font-size:1.45rem;margin-bottom:9px}.entry-card dl{gap:3px;margin-bottom:9px}.joystick{bottom:18px}}

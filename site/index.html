@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#202a25">
+<link rel="icon" href="data:,">
+<title>Golden Ray Villa · Interactive walkthrough</title>
+<script>
+  if (new URLSearchParams(location.search).has('view')) {
+    location.replace('./inspect.html' + location.search + location.hash);
+  }
+</script>
+<link rel="stylesheet" href="./walk.css?v=1">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module" src="./walk.js?v=1"></script>
+</head>
+<body>
+<main class="walk" id="walkthrough">
+  <canvas id="world" tabindex="0" aria-label="Interactive walk around Golden Ray Villa"></canvas>
+  <header class="hud">
+    <div class="identity"><h1>Golden Ray Villa</h1><p id="place">Entrance drive</p></div>
+    <nav aria-label="Walkthrough tools">
+      <button id="change-view" type="button" aria-pressed="false" title="Switch camera (V)">Third person</button>
+      <button id="fullscreen" type="button" aria-pressed="false">Fullscreen</button>
+      <a href="./inspect.html">Model &amp; files</a>
+    </nav>
+  </header>
+  <div class="reticle" aria-hidden="true"></div>
+  <section class="entry-card" id="instructions" aria-labelledby="instruction-title">
+    <h2 id="instruction-title">Walk through the villa</h2>
+    <dl class="keyboard-help">
+      <div><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Move</dd></div>
+      <div><dt>Mouse</dt><dd>Look around</dd></div>
+      <div><dt><kbd>Shift</kbd></dt><dd>Run</dd></div>
+      <div><dt><kbd>V</kbd></dt><dd>Switch camera</dd></div>
+    </dl>
+    <p class="touch-help">Use the left stick to walk. Drag the scene to look around.</p>
+    <button class="primary" id="enter" type="button" disabled>Loading villa…</button>
+    <p class="notice" id="notice" role="status" aria-live="polite"></p>
+  </section>
+  <div class="joystick" id="joystick" aria-label="Move" hidden><div class="stick" id="stick" aria-hidden="true"></div></div>
+  <footer class="footer" id="movement-hud" hidden>
+    <p class="key-hint" id="key-hint"><kbd>Esc</kbd> Release mouse <span aria-hidden="true">·</span> <kbd>R</kbd> Restart</p>
+    <button id="reset" type="button">Restart</button>
+    <button id="controls" type="button">Controls</button>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,10 +1,18 @@
 # Golden Ray Villa
 
+[Walk through Golden Ray Villa](https://golden-ray-villa-83b.pages.dev/) · [View the property from above](https://golden-ray-villa-83b.pages.dev/inspect?view=perimeter)
+
 A full-page browser walkthrough of the Golden Ray Villa model. Walk around the entrance, parking court, courtyard, open lobby, recessed bar and rear garden in first or third person. **Model & files** opens the orbit viewer and downloads.
 
 ![Entrance and extended terracotta screen](site/files/golden-ray-villa.png)
 
 The browser uses physically based materials, precomputed ambient shading, daylight shadows and local reflections. Textures are packed into the Blender and GLB files. The sky, additional trees, reflective glass and lighting adjustments are part of the browser experience. The surrounding landscape is illustrative. See [material credits](CREDITS.md).
+
+## Publishing updates
+
+Cloudflare Pages watches the `main` branch of `itzaiguy/Goldenray-3d-model`. Push the updated source and exported assets to `main` to publish a new version. After the build succeeds, reload the walkthrough at the same address. [Check the deployed commit](https://golden-ray-villa-83b.pages.dev/revision.txt) against the latest GitHub commit.
+
+Pages runs `node scripts/build-pages.mjs` at the repository root and publishes `dist/`. The build splits the GLB into independently compressed files below the Pages size limit. The browser reconstructs the model without reducing quality. The original GLB download points to the same GitHub revision. For local development, use the source directory as described below.
 
 ## Run locally
 

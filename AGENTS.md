@@ -5,8 +5,8 @@ Use the committed Blender scene as the source of truth for the model. The projec
 ## Accepted layout
 
 - The building has a ten-corner stepped footprint traced from a supplied map. Dimensions are approximate.
-- The entrance screen wall runs along the left side. The branded pier carries the dark wooden gate, and the brick wall borders the parking area on the right.
-- The widened lobby is open through to the greenery-covered rear property wall. Its glazed room wall and white columns frame the seating.
+- The white entrance wall with perforated terracotta extends to both corners and returns along the sides. Keep the parking trellis separate. The branded pier carries the dark wooden gate, and the brick wall borders the parking area on the right.
+- The widened lobby is open through to the greenery-covered rear property wall. Its glazed room wall and white columns frame the seating. A lawn fills the space to the rear fence. The old fence at x = 14.605 m has moved to x = 22.605 m, spanning browser z = -15.2 to 19.2 m. These are approximate dimensions.
 - The bar is recessed into the right-hand lobby wall beside the brick section. The counter is flush with the lobby face, with the service recess behind that plane.
 - The walkthrough starts outside the gate. Both first- and third-person modes use the same character collision and ground-height logic.
 - The lobby and bar are shown in daylight. The architectural photographs used as references are outside this repository.

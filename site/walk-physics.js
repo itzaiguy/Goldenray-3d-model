@@ -46,8 +46,8 @@ export function collides(world, x, z, minY, maxY, radius = playerRadius) {
 export function walk(world, player, dx, dz) {
   const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .055));
   for (let i = 0; i < steps; i++) {
-    attempt(clamp(player.x + dx / steps, -14, 20), player.z);
-    attempt(player.x, clamp(player.z + dz / steps, -16, 21));
+    attempt(clamp(player.x + dx / steps, -15, 26), player.z);
+    attempt(player.x, clamp(player.z + dz / steps, -18, 22));
   }
   function attempt(x, z) {
     const y = groundAt(world, x, z);

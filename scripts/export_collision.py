@@ -12,7 +12,7 @@ blocks=(
     'White open-terrace column','White pier bordering brick','Brick wall mortar backing',
     'Boundary wall base','Boundary wall pier','Sign and gate pier','Swing gate backing',
     'Low planting edge opposite the entry swing','Left screen wall return',
-    'Parking boundary masonry','Low rear property boundary','Slender rear lobby column',
+    'Parking boundary masonry','Low rear property boundary','Rear boundary pier','Slender rear lobby column',
     'Lobby wall continuing','Lobby wall past','White counter front','Bar alcove back wall',
     'Short bar alcove','Stucco wall panel','Door shadow gap','Glazing recess',
     'Garden armchair base','Terrace armchair base','Lounge loveseat base',
@@ -26,7 +26,7 @@ tile_floors=(
     'Rectangular courtyard lawn','Raised parking apron foundation','Grass joints in parking apron',
     'Concrete parking curb facing','Limestone terrace tile bed','Tile bed in the widened lobby',
     'Lobby arrival step','Continuous full-width terrace step',
-    'Narrow outdoor lawn','Garden-side step down','Paved driveway through the side entrance',
+    'Rear garden lawn','Grass verge','Garden-side step down','Paved driveway through the side entrance',
     'Floor inside the recessed bar',
 )
 floor_polygons={'Ten-corner mapped ground slab','Paved hotel grounds'}
@@ -69,6 +69,10 @@ for obj in s.objects:
     # Furniture colliders span their legs and match each piece's tabletop or seat.
     if obj.name.startswith(('Walnut dining table top','Dining chair seat','Timber coffee-table surface')):
         y0=.484
+    # Treat the pier and upper perforated section as part of the wall for
+    # both player motion and the elevated third-person camera.
+    if obj.name.startswith('Boundary wall base'):
+        y1=1.96
     data['obstacles'].append({
         'name':obj.name,'center':short((c[0],c[2])),
         'axis':short((axis_x.normalized().x,-axis_x.normalized().y)),
@@ -78,6 +82,7 @@ for obj in s.objects:
 
 # Tree trunks and the guest rooms stay solid as the player walks around the site.
 for name,x,z,half,zhalf,y0,y1 in [
+    ('Planted edge inside green boundary',22.06,2,.445,17.05,.08,2.63),
     ('Palm trunk at lawn',-6.26,5.23,.15,.15,.015,3.2),
     ('Frangipani trunk',-6.42,3.44,.13,.13,.15,3.3),
     ('Guest room interiors',3.92,-7.06,10.03,5.81,.31,3.15),

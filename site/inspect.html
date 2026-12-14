@@ -27,7 +27,7 @@ footer p{font-size:.82rem;color:var(--muted);margin:0}
 .files{display:flex;flex-wrap:wrap;gap:7px}
 a{border:1px solid var(--line);border-radius:4px;padding:8px 11px;color:var(--ink);font-size:.82rem;text-decoration:none;white-space:nowrap}
 a:first-child{background:var(--ink);color:white;border-color:var(--ink)}a:hover{filter:brightness(.86)}
-@media(max-width:650px){header,footer{align-items:start;flex-direction:column;gap:9px}.stage{height:65svh}main{padding-top:19px}}
+@media(max-width:650px){nav{top:8px;left:8px;max-width:calc(100% - 16px);justify-content:center}button{font-size:.76rem;padding:7px 9px}header,footer{align-items:start;flex-direction:column;gap:9px}.stage{height:65svh}main{padding-top:19px}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
@@ -44,6 +44,9 @@ a:first-child{background:var(--ink);color:white;border-color:var(--ink)}a:hover{
 <button data-view="bar" aria-pressed="false">Bar</button>
 <button data-view="parking" aria-pressed="false">Parking</button>
 <button data-view="front" aria-pressed="false">From gate</button>
+<button data-view="street" aria-pressed="false">Street wall</button>
+<button data-view="rear" aria-pressed="false">Rear garden</button>
+<button data-view="perimeter" aria-pressed="false">Perimeter</button>
 <button data-view="footprint" aria-pressed="false">Footprint</button>
 </nav>
 <p class="hint">Drag to orbit · Scroll or pinch to zoom</p>
@@ -54,9 +57,9 @@ a:first-child{background:var(--ink);color:white;border-color:var(--ink)}a:hover{
 <a href="./files/golden-ray-villa.blend" download>Download Blender file</a>
 <a href="./files/golden-ray-villa.png" download>Download render</a>
 </div>
-<p>Footprint traced from the map. Dimensions and unseen elevations are estimated.</p>
+<p>The building follows the map. Property boundaries and dimensions are estimated.</p>
 </footer>
 </main>
-<script type="module" src="./viewer.js?v=daylight"></script>
+<script type="module" src="./viewer.js?v=grounds"></script>
 </body>
 </html>

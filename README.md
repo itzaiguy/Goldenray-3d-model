@@ -1,8 +1,8 @@
 # Golden Ray Villa
 
-A full-page browser walkthrough of the Golden Ray Villa model. Walk around the entrance, parking court, courtyard, open lobby, and recessed bar in first or third person. **Model & files** opens the orbit viewer and downloads.
+A full-page browser walkthrough of the Golden Ray Villa model. Walk around the entrance, parking court, courtyard, open lobby, recessed bar and rear garden in first or third person. **Model & files** opens the orbit viewer and downloads.
 
-![Daylight view across the courtyard](site/files/golden-ray-villa.png)
+![Entrance and extended terracotta screen](site/files/golden-ray-villa.png)
 
 The browser uses physically based materials, precomputed ambient shading, daylight shadows and local reflections. Textures are packed into the Blender and GLB files. The sky, additional trees, reflective glass and lighting adjustments are part of the browser experience. The surrounding landscape is illustrative. See [material credits](CREDITS.md).
 
@@ -19,6 +19,14 @@ Open <http://localhost:3000/> and select **Start walking**. Three.js and the mod
 - **Desktop** — Use WASD or the arrow keys to move, the mouse to look, Shift to run, and V to switch cameras. Q and E turn the camera with the keyboard. Escape releases the pointer and R returns to the entrance.
 - **Mobile** — Use the joystick to move and drag the scene to look around.
 - **Orbit** — Open [the model viewer](site/inspect.html) from **Model & files**. The running app also accepts links such as `inspect.html?view=lobby` and `inspect.html?view=bar`.
+
+## Property boundary
+
+![Rear garden behind the open lobby](site/files/rear-garden.png)
+
+The terracotta screen continues on both sides of the entrance and wraps around the two side boundaries. The gate remains the main opening. A separate planted trellis borders the parking area. The full-width rear garden wall sits about 8 metres farther back than in the first daylight version. These distances are visual estimates.
+
+In the orbit viewer, choose **Street wall** to see the extended frontage, **Rear garden** to look across the lawn from the open lobby, or **Perimeter** to see the connected walls. Direct links use `inspect.html?view=street`, `inspect.html?view=rear` and `inspect.html?view=perimeter`.
 
 ## Project files
 
@@ -47,7 +55,7 @@ blender -b site/files/golden-ray-villa.blend -t 4 --python-exit-code 1 --python 
 node --test tests/walk-physics.test.mjs
 ```
 
-The bake traces ambient visibility and a single bounce of sunlight over static surfaces. It takes a few minutes on a CPU. Start from the fresh Blender export each time. The GLB is about 40 MB. The browser limits outstanding frames and adjusts resolution while moving on slower devices.
+The bake traces ambient visibility and a single bounce of sunlight over static surfaces. It takes a few minutes on a CPU. Start from the fresh Blender export each time. The textured GLB is about 60 MB. The browser limits outstanding frames and adjusts resolution while moving on slower devices.
 
 The Node 20 or later tests cover the gate, wall collisions, lobby steps, and the route to the rear garden. Blender is needed for model exports. The browser app can run from the committed GLB.
 

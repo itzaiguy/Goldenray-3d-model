@@ -1,20 +1,23 @@
-import { daylight } from './daylight.js';
+import { daylight } from './daylight.js?v=grounds';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const canvas = document.querySelector('#canvas');
 const status = document.querySelector('#status');
-const modelCenter = [3.22, 2.55, 2.90];
-const planCenter = [5.50, 3.2, 2.10];
+const modelCenter = [6.0, 2.15, 2.00];
+const planCenter = [6.0, 3.2, 2.0];
 const presets = {
-  courtyard: { position: [-30, 28, 36], target: modelCenter, height: 15.8, width: 24.6 },
+  courtyard: { position: [-30, 28, 36], target: modelCenter, height: 17.6, width: 26.2 },
   garden: { position: [-5.6, 1.39, 6.9], target: [-.17, 2.55, 1.76], eyeLevel: true, fov: 61 },
   lobby: { position: [3.42, 1.79, 2.18], target: [10.4, 1.67, 4.46], eyeLevel: true, fov: 62 },
   bar: { position: [9.27, 1.78, 5.94], target: [9.10, 1.98, 9.86], eyeLevel: true, fov: 49 },
   parking: { position: [-5.82, 1.48, 8.68], target: [-.34, 1.57, 11.55], eyeLevel: true, fov: 53 },
   front: { position: [-9.95, 1.32, 10.35], target: [-.90, 2.67, 3.30], eyeLevel: true, fov: 56 },
-  footprint: { position: [5.523, 57, 2.157], target: planCenter, height: 20.0, width: 17.0 },
+  street: { position: [-12.2, 1.64, -7.1], target: [-6.78, 1.47, .72], eyeLevel:true, fov:48 },
+  rear: { position: [13.47, 1.80, .91], target: [21.47, 1.29, 4.68], eyeLevel:true, fov:61 },
+  perimeter: { position: [-6, 47, -36], target: modelCenter, height: 21.2, width: 24.0 },
+  footprint: { position: [6.0, 57, 2.05], target: planCenter, height: 21.7, width: 18.8 },
 };
 try {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -40,7 +43,9 @@ try {
   shadow.receiveShadow = true;
   scene.add(shadow);
 
+  let setting;
   function draw() {
+    if (setting) setting.visible = camera === walkingCamera;
     floor.visible = shadow.visible = camera === overviewCamera;
     renderer.render(scene, camera);
   }
@@ -48,14 +53,19 @@ try {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     const aspect = width / height;
-    const halfHeight = Math.max(activePreset.height ?? 15.8, (activePreset.width ?? 24.6) / aspect);
+    // Leave the wall corners clear of wrapped camera controls on small screens.
+    const navHeight = document.querySelector('.stage nav').offsetHeight + 16;
+    const extraTop = Math.max(0, navHeight - height*.08);
+    const usable = Math.max(.5, 1 - extraTop / height);
+    const halfHeight = Math.max((activePreset.height ?? 17.6) / usable, (activePreset.width ?? 26.2) / aspect);
+    const lift = halfHeight * (1 - usable);
     walkingCamera.aspect = aspect;
     walkingCamera.fov = Math.max(activePreset.fov ?? 52, THREE.MathUtils.radToDeg(2 * Math.atan(.60 / aspect)));
     walkingCamera.updateProjectionMatrix();
     overviewCamera.left = -halfHeight * aspect;
     overviewCamera.right = halfHeight * aspect;
-    overviewCamera.top = halfHeight;
-    overviewCamera.bottom = -halfHeight;
+    overviewCamera.top = halfHeight + lift;
+    overviewCamera.bottom = -halfHeight + lift;
     overviewCamera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
     draw();
@@ -89,8 +99,8 @@ try {
   }
   const requestedView = new URLSearchParams(location.search).get('view');
   showView(Object.hasOwn(presets, requestedView) ? requestedView : 'courtyard');
-  const gltf = await new GLTFLoader().loadAsync('./files/golden-ray-villa.glb?v=daylight');
-  await daylight(renderer,scene,gltf.scene,matchMedia('(pointer: coarse)').matches,true);
+  const gltf = await new GLTFLoader().loadAsync('./files/golden-ray-villa.glb?v=grounds');
+  setting = await daylight(renderer,scene,gltf.scene,matchMedia('(pointer: coarse)').matches,true);
   fit();
   status.hidden = true;
 } catch (error) {

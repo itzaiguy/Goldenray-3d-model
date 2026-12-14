@@ -20,10 +20,10 @@ export async function daylight(renderer, scene, hotel, mobile, overview = false)
   renderer.shadowMap.autoUpdate = false;
   scene.add(new THREE.HemisphereLight('#e3efff', '#ffeeda', 2.00));
   const sun = new THREE.DirectionalLight('#fff1db', 3.35);
-  sun.target.position.set(2, 1, 4);
-  sun.position.set(-15, 24, 16);
+  sun.target.position.set(7.7, 1, 2);
+  sun.position.set(-9.3, 24, 14);
   sun.castShadow = true;
-  Object.assign(sun.shadow.camera, {left:-19,right:19,bottom:-16,top:16,near:1,far:60});
+  Object.assign(sun.shadow.camera, {left:-24.6,right:24.6,bottom:-19.5,top:21,near:1,far:60});
   const res = Math.min(mobile ? 2048 : 4096, renderer.capabilities.maxTextureSize);
   sun.shadow.mapSize.set(res,res);
   sun.shadow.normalBias = .011;
@@ -98,7 +98,9 @@ export async function daylight(renderer, scene, hotel, mobile, overview = false)
     };
     m.customProgramCacheKey = () => leaf ? 'foliage' : m.name.startsWith('Warm white') ? 'white' : polished ? 'stone' : 'daylight';
   });
-  planting(hotel,scene,overview);
+  const setting = new THREE.Group();
+  scene.add(setting);
+  planting(hotel,scene,setting);
   batch(hotel);
   scene.add(hotel);
   const pane = new THREE.MeshStandardMaterial({
@@ -117,7 +119,7 @@ export async function daylight(renderer, scene, hotel, mobile, overview = false)
     if (rear || glass.position.x>3) glass.material=outside;
     scene.add(glass);
   }
-  if (!overview) {
+  {
     const source = [...done].find(m => m.name === 'Warm aged courtyard concrete');
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(88,88),new THREE.MeshStandardMaterial({
       map:source.map, normalMap:source.normalMap, color:'#a59f93', roughness:.92
@@ -127,10 +129,11 @@ export async function daylight(renderer, scene, hotel, mobile, overview = false)
     floor.rotation.x=-Math.PI/2;
     floor.position.y=-.049;
     floor.receiveShadow=true;
-    scene.add(floor);
-    scene.fog=new THREE.FogExp2('#deebf2',.009);
+    setting.add(floor);
+    if (!overview) scene.fog=new THREE.FogExp2('#deebf2',.009);
   }
   renderer.shadowMap.needsUpdate=true;
+  return setting;
 }
 
 // Local box projection keeps window and floor highlights tied to the building.
@@ -168,7 +171,7 @@ function finish(shader, map, mode) {
 
 // Reuse the villa's tropical plants to frame the driveway and soften the
 // skyline behind the parking trellis. These are outside the walking routes.
-function planting(hotel,scene,overview) {
+function planting(hotel,scene,setting) {
   function place(prefix,base,x,y,z,scale,angle) {
     const group = new THREE.Group();
     group.position.set(x,y,z);
@@ -183,11 +186,16 @@ function planting(hotel,scene,overview) {
     scene.add(group);
   }
   const tree=[-6.48,.015,1.44], palm=[-6.39,.05,5.31], frangipani=[-6.42,.152,3.44];
-  place('Bamboo',[-9.59,.015,4.5],-6.89,-.04,12.29,1.3,.38);
-  place('Frangipani',frangipani,-6.95,.16,12.02,1.18,2.92);
-  place('Side_garden_shade_tree',tree,-6.74,.15,12.4,1.5,.96);
-  place('Street-side_young_palm',[-7.51,.28,5.91],-7.19,.18,11.97,1.54,.52);
-  if (overview) return;
+  place('Bamboo',[-9.59,.015,4.5],-7.74,-.16,12.67,1.3,.38);
+  place('Frangipani',frangipani,-7.29,.12,12.02,1.18,2.92);
+  place('Side_garden_shade_tree',tree,-6.47,.12,12.4,1.5,.96);
+  place('Street-side_young_palm',[-7.51,.28,5.91],-7.33,.18,11.97,1.54,.52);
+  scene = setting;
+  // Background planting beyond the green wall, outside the site.
+  place('Mature_palm',palm,25,-.04,-5.7,1.22,.42);
+  place('Frangipani',frangipani,24.7,-.04,-3.65,1.12,2.1);
+  place('Side_garden_shade_tree',tree,25.3,-.04,9.8,1.43,2.87);
+  place('Mature_palm',palm,24.72,-.04,11.4,1.28,-1.27);
   place('Mature_palm',palm,-1.6,-.04,15.2,1.4,-1.0);
   place('Side_garden_shade_tree',tree,-3.6,-.04,15.2,1.13,1.85);
   place('Frangipani',frangipani,-.9,-.04,14.9,1.15,-.4);

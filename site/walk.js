@@ -1,7 +1,7 @@
-import { daylight } from './daylight.js';
+import { daylight } from './daylight.js?v=grounds';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { collides, groundAt, insidePolygon, walk } from './walk-physics.js';
+import { collides, groundAt, insidePolygon, walk } from './walk-physics.js?v=grounds';
 import { createVisitor } from './visitor.js';
 
 const stage = document.querySelector('#walkthrough');
@@ -95,7 +95,11 @@ try {
 
   function regionName(x, z) {
     if (x >= 3.24 && x < 13.1 && z > .22 && z < 8.45) return 'Open lobby';
-    if (x >= 12.98 && x <= 14.58 && z > -.3 && z < 8.48) return 'Rear garden';
+    if (world?.floors.some(surface => {
+      if (!surface.name.startsWith('Rear garden lawn')) return false;
+      const [x0, x1, z0, z1] = surface.rect;
+      return x >= x0 && x <= x1 && z >= z0 && z <= z1;
+    })) return 'Rear garden';
     if (x >= -3.78 && x < .21 && z > 7.24 && z < 12.40) return 'Parking';
     if (x > -6.7 && x < 3.3 && z > -.22 && z < 7.25) return 'Courtyard';
     if (z > 7.1 && z < 11.35 && x < .22) return 'Entrance drive';
@@ -359,11 +363,11 @@ try {
   resetPlayer();
   new ResizeObserver(fit).observe(canvas);
   const [collision, model] = await Promise.all([
-    fetch('./collision.json?v=walk-1').then(response => {
+    fetch('./collision.json?v=grounds').then(response => {
       if (!response.ok) throw new Error('Could not load the walkable surfaces');
       return response.json();
     }),
-    new GLTFLoader().loadAsync('./files/golden-ray-villa.glb?v=daylight', progress => {
+    new GLTFLoader().loadAsync('./files/golden-ray-villa.glb?v=grounds', progress => {
       if (progress.lengthComputable && progress.total > 0) {
         enter.textContent = `Loading villa… ${Math.min(99, Math.floor(progress.loaded / progress.total * 100))}%`;
       }

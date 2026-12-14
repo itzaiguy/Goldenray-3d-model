@@ -82,6 +82,7 @@ for node in g['nodes']:
                 if name.startswith(('Ten-corner','Perimeter wall','Ground perimeter','Pavilion white upper')):density=12
                 if delta.prod()>160:density=11
                 if name.startswith('Paved hotel'):density=24
+                if name.startswith(('Boundary wall','Low rear','Rear garden lawn','Grass verge','Rear planting','Garden coping','Garden wall plinth','Garden pier','Rear boundary')):density=18
                 if name.startswith('Continuous mapped'):density=16
                 dims = np.ceil(delta*density).astype(int)+1
                 chart = dict(axes=axes2,n=normal,axis=axis,d=tri[faces[0],0,axis],low=low,delta=delta,faces=faces,

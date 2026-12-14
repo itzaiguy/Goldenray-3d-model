@@ -25,7 +25,7 @@ export default {
     const key = origin + '/.sync-attempt/' + main;
     if (await caches.default.match(key)) return;
     const response = await fetch(env.DEPLOY_HOOK, {
-      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000)
+      method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(15000)
     });
     if (!response.ok) throw new Error('Pages hook failed, HTTP ' + response.status);
     await caches.default.put(key, new Response('requested', {

@@ -97,3 +97,15 @@ try {
   status.textContent = 'The interactive model couldn’t load. The model files and render are available below.';
   console.error(error);
 }
+
+// An optional project archive can be placed beside the hosted downloads.
+// A source checkout already contains these files.
+const archive = './files/Golden-Ray-Villa-Daylight.zip';
+fetch(archive, {method:'HEAD'}).then(response => {
+  if (!response.ok || !response.headers.get('content-type')?.includes('zip')) return;
+  const link = document.createElement('a');
+  link.href = archive;
+  link.download = '';
+  link.textContent = 'Download project';
+  document.querySelector('.files').append(link);
+}).catch(() => {});
